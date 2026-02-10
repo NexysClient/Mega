@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexysClient - Minecraft Cheat Client 1.16.5</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #a855f7;
+            --primary-dark: #7c3aed;
+            --secondary: #ec4899;
+            --bg-dark: #0a0a0b;
+            --bg-card: #111113;
+            --bg-card-hover: #1a1a1f;
+            --text: #ffffff;
+            --text-secondary: #a1a1aa;
+            --border: #27272a;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 11, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 0.75rem 2rem;
+            background: rgba(10, 10, 11, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-btn {
+            padding: 0.6rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .mobile-menu-btn span {
+            width: 25px;
+            height: 2px;
+            background: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at top, rgba(168, 85, 247, 0.15), transparent 50%),
+                        radial-gradient(ellipse at bottom right, rgba(236, 72, 153, 0.1), transparent 50%);
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 4rem;
+        }
+
+        .btn-primary {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-secondary {
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(168, 85, 247, 0.1);
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-card));
+        }
+
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.1);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .feature-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        /* Modules Section */
+        .modules {
+            padding: 6rem 2rem;
+            background: var(--bg-card);
+        }
+
+        .modules-demo {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .demo-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .demo-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .demo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .demo-dot.red { background: #ff5f56; }
+        .demo-dot.yellow { background: #ffbd2e; }
+        .demo-dot.green { background: #27ca40; }
+
+        .demo-title {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .demo-content {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+        }
+
+        .demo-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .demo-category {
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .demo-category:hover {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--text);
+        }
+
+        .demo-category.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: transparent;
+        }
+
+        .demo-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .demo-module {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .demo-module:hover {
+            border-color: var(--primary);
+        }
+
+        .demo-module-name {
+            font-weight: 500;
+        }
+
+        .demo-module-toggle {
+            width: 44px;
+            height: 24px;
+            background: #27272a;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .demo-module-toggle.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .demo-module-toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-module-toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        .demo-stats {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+        }
+
+        .demo-stat {
+            text-align: center;
+        }
+
+        .demo-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .demo-stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Screenshots */
+        .screenshots {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--bg-card), var(--bg-dark));
+        }
+
+        .screenshots-slider {
+            position: relative;
+            margin-top: 3rem;
+        }
+
+        .screenshot-main {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .screenshot-main img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .screenshot-placeholder {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+        }
+
+        .screenshots-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .screenshot-thumb {
+            width: 120px;
+            height: 68px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+
+        .screenshot-thumb:hover,
+        .screenshot-thumb.active {
+            border-color: var(--primary);
+            opacity: 1;
+        }
+
+        .screenshot-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumb-placeholder {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* FAQ */
+        .faq {
+            padding: 6rem 2rem;
+            background: var(--bg-dark);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 3rem auto 0;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: var(--primary);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .faq-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 0 1.5rem 1.5rem;
+            max-height: 200px;
+        }
+
+        /* Download */
+        .download {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-card));
+        }
+
+        .download-card {
+            max-width: 400px;
+            margin: 3rem auto 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
+        }
+
+        .download-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .download-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .download-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .download-features {
+            list-style: none;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .download-features li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .download-features li:last-child {
+            border-bottom: none;
+        }
+
+        .download-features .check {
+            color: #22c55e;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.25rem;
+        }
+
+        .social-link:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 3rem 2rem;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .nav-btn {
+                display: none;
+            }
+
+            .hero-stats {
+                gap: 2rem;
+            }
+
+            .demo-content {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-categories {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+
+            .demo-category {
+                white-space: nowrap;
+            }
+
+            .screenshots-nav {
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding: 0 1rem;
+            }
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 11, 0.98);
+            z-index: 999;
+            padding: 6rem 2rem 2rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mobile-menu .nav-btn {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .mobile-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">NEXYS CLIENT</div>
+            <ul class="nav-links">
+                <li><a href="#features">Функции</a></li>
+                <li><a href="#modules">Модули</a></li>
+                <li><a href="#screenshots">Скриншоты</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+            <a href="https://t.me/NexysClient" target="_blank" class="nav-btn">Скачать</a>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-close" onclick="toggleMobileMenu()">×</button>
+        <a href="#features" onclick="toggleMobileMenu()">Функции</a>
+        <a href="#modules" onclick="toggleMobileMenu()">Модули</a>
+        <a href="#screenshots" onclick="toggleMobileMenu()">Скриншоты</a>
+        <a href="#faq" onclick="toggleMobileMenu()">FAQ</a>
+        <a href="https://t.me/NexysClient" target="_blank" class="nav-btn">Скачать бесплатно</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="particles" id="particles"></div>
+        
+        <div class="hero-content">
+            <div class="hero-badge">✨ Версия для Minecraft 1.16.5</div>
+            <h1 class="hero-title">NEXYS CLIENT</h1>
+            <p class="hero-subtitle">
+                Мощный и стильный чит-клиент для Minecraft с красивым интерфейсом, 
+                множеством функций для комфортной игры.
+            </p>
+            
+            <div class="hero-buttons">
+                <a href="https://t.me/NexysClient" target="_blank" class="btn-primary">
+                    <span>⬇️</span> Скачать бесплатно
+                </a>
+                <a href="#modules" class="btn-secondary">
+                    <span>👁️</span> Смотреть модули
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">Модулей</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">~60%</div>
+                    <div class="stat-label">Bypass Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Листай вниз</span>
+            <span>↓</span>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">⚡ Возможности</div>
+                <h2 class="section-title">Мощный функционал</h2>
+                <p class="section-subtitle">
+                    Более 50 модулей, разделённых на 5 категорий. 
+                    Каждый модуль настроен для комфортной игры.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚔️</div>
+                    <h3 class="feature-title">Combat</h3>
+                    <p class="feature-desc">
+                        Боевые модули для PvP сражений. Улучшенные атаки, 
+                        автоматическое прицеливание и защита.
+                    </p>
+                    <div class="feature-tags">
+                        <span class="feature-tag">KillAura</span>
+                        <span class="feature-tag">Velocity</span>
+                        <span class="feature-tag">AutoTotem</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏃</div>
+                    <h3 class="feature-title">Movement</h3>
+                    <p class="feature-desc">
+                        Модули перемещения для быстрого и удобного передвижения 
+                        по миру Minecraft.
+                    </p>
+                    <div class="feature-tags">
+                        <span class="feature-tag">Fly</span>
+                        <span class="feature-tag">Speed</span>
+                        <span class="feature-tag">Spider</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3 class="feature-title">Render</h3>
+                    <p class="feature-desc">
+                        Визуальные улучшения и ESP модули для лучшего 
+                        обзора игрового мира.
+                    </p>
+                    <div class="feature-tags">
+                        <span class="feature-tag">ESP</span>
+                        <span class="feature-tag">Tracers</span>
+                        <span class="feature-tag">Fullbright</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <h3 class="feature-title">Player</h3>
+                    <p class="feature-desc">
+                        Модули для управления игроком, автоматизация действий 
+                        и улучшение геймплея.
+                    </p>
+                    <div class="feature-tags">
+                        <span class="feature-tag">AutoFish</span>
+                        <span class="feature-tag">ChestStealer</span>
+                        <span class="feature-tag">NoFall</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3 class="feature-title">Misc</h3>
+                    <p class="feature-desc">
+                        Разнообразные утилиты и дополнительные функции 
+                        для комфортной игры.
+                    </p>
+                    <div class="feature-tags">
+                        <span class="feature-tag">AutoRespawn</span>
+                        <span class="feature-tag">MiddleClick</span>
+                        <span class="feature-tag">Timer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Demo Section -->
+    <section class="modules" id="modules">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">🎛️ Интерактив</div>
+                <h2 class="section-title">ClickGUI Меню</h2>
+                <p class="section-subtitle">
+                    Красивое и удобное меню для управления всеми модулями. 
+                    Попробуй прямо сейчас!
+                </p>
+            </div>
+
+            <div class="modules-demo">
+                <div class="demo-header">
+                    <div class="demo-dots">
+                        <div class="demo-dot red"></div>
+                        <div class="demo-dot yellow"></div>
+                        <div class="demo-dot green"></div>
+                    </div>
+                    <span class="demo-title">NexysClient — ClickGUI</span>
+                </div>
+
+                <div class="demo-content">
+                    <div class="demo-categories">
+                        <button class="demo-category active" data-category="combat">⚔️ Combat</button>
+                        <button class="demo-category" data-category="movement">🏃 Movement</button>
+                        <button class="demo-category" data-category="render">👁️ Render</button>
+                        <button class="demo-category" data-category="player">🎮 Player</button>
+                        <button class="demo-category" data-category="misc">⚙️ Misc</button>
+                    </div>
+
+                    <div class="demo-modules" id="demoModules">
+                        <!-- Modules will be inserted by JS -->
+                    </div>
+                </div>
+
+                <div class="demo-stats">
+                    <div class="demo-stat">
+                        <div class="demo-stat-value" id="activeCount">0</div>
+                        <div class="demo-stat-label">Активных модулей</div>
+                    </div>
+                    <div class="demo-stat">
+                        <div class="demo-stat-value" id="totalCount">0</div>
+                        <div class="demo-stat-label">Всего модулей</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots Section -->
+    <section class="screenshots" id="screenshots">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">📸 Галерея</div>
+                <h2 class="section-title">Скриншоты</h2>
+                <p class="section-subtitle">
+                    Посмотри как выглядит NexysClient в игре
+                </p>
+            </div>
+
+            <div class="screenshots-slider">
+                <div class="screenshot-main">
+                    <div class="screenshot-placeholder">
+                        🖼️ Скриншот ClickGUI меню
+                    </div>
+                </div>
+
+                <div class="screenshots-nav">
+                    <div class="screenshot-thumb active">
+                        <div class="thumb-placeholder">GUI</div>
+                    </div>
+                    <div class="screenshot-thumb">
+                        <div class="thumb-placeholder">ESP</div>
+                    </div>
+                    <div class="screenshot-thumb">
+                        <div class="thumb-placeholder">HUD</div>
+                    </div>
+                    <div class="screenshot-thumb">
+                        <div class="thumb-placeholder">PvP</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">❓ Вопросы</div>
+                <h2 class="section-title">Частые вопросы</h2>
+                <p class="section-subtitle">
+                    Ответы на популярные вопросы о NexysClient
+                </p>
+            </div>
+
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Как установить NexysClient?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Скачайте версию и перекиньте в папку Versions (обязательно TLauncher/LegacyLauncher).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Какие версии Minecraft поддерживаются?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        На данный момент только 1.16.5.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Это безопасно?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Да, клиент не содержит вирусов. Можете проверить на VirusTotal.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Чит работает на серверах?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Да, но используйте на свой страх и риск — есть шанс получить бан.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Как открыть меню?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Нажмите RShift (правый Shift) в игре для открытия ClickGUI.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Как забиндить модуль?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Нажмите СКМ (среднюю кнопку мыши) на модуле и затем нажмите нужную клавишу.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Будут ли обновления?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Да, клиент активно разрабатывается и обновляется.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Где сообщить о баге?</span>
+                        <div class="faq-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        В нашем Discord сервере в канале #bugs или в Telegram.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download" id="download">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-badge">⬇️ Загрузка</div>
+                <h2 class="section-title">Скачать NexysClient</h2>
+                <p class="section-subtitle">
+                    Получи доступ ко всем функциям бесплатно
+                </p>
+            </div>
+
+            <div class="download-card">
+                <div class="download-badge">БЕСПЛАТНО</div>
+                <h3 class="download-title">NexysClient</h3>
+                <div class="download-price">FREE</div>
+                <ul class="download-features">
+                    <li><span class="check">✓</span> 50+ модулей</li>
+                    <li><span class="check">✓</span> Красивый ClickGUI</li>
+                    <li><span class="check">✓</span> HUD Editor</li>
+                    <li><span class="check">✓</span> Все функции</li>
+                    <li><span class="check">✓</span> Обновления</li>
+                </ul>
+                <a href="https://t.me/NexysClient" target="_blank" class="download-btn">Скачать бесплатно</a>
+            </div>
+
+            <div class="social-links">
+                <a href="#" class="social-link" title="Discord">💬</a>
+                <a href="https://t.me/NexysClient" target="_blank" class="social-link" title="Telegram">📱</a>
+                <a href="#" class="social-link" title="YouTube">▶️</a>
+                <a href="#" class="social-link" title="GitHub">💻</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">NEXYS CLIENT</div>
+        <p class="footer-text">© 2024 NexysClient. Все права защищены.</p>
+        <div class="footer-links">
+            <a href="#features">Функции</a>
+            <a href="#modules">Модули</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://t.me/NexysClient" target="_blank">Telegram</a>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Modules Demo
+        const modules = {
+            combat: ['KillAura', 'Velocity', 'AutoTotem', 'Criticals', 'AutoPot', 'TargetStrafe', 'AntiBot', 'Reach'],
+            movement: ['Fly', 'Speed', 'Spider', 'HighJump', 'NoSlowdown', 'Step', 'Strafe', 'AirJump'],
+            render: ['ESP', 'Tracers', 'Fullbright', 'Chams', 'Nametags', 'BlockESP', 'Trajectories', 'HUD'],
+            player: ['AutoFish', 'ChestStealer', 'NoFall', 'FastPlace', 'AutoArmor', 'InventoryMove', 'Scaffold', 'Blink'],
+            misc: ['AutoRespawn', 'MiddleClick', 'Timer', 'Spammer', 'AutoAuth', 'AntiAFK', 'Disabler', 'Freecam']
+        };
+
+        let activeModules = new Set();
+
+        function renderModules(category) {
+            const container = document.getElementById('demoModules');
+            container.innerHTML = '';
+
+            modules[category].forEach(name => {
+                const isActive = activeModules.has(name);
+                const module = document.createElement('div');
+                module.className = 'demo-module';
+                module.innerHTML = `
+                    <span class="demo-module-name">${name}</span>
+                    <div class="demo-module-toggle ${isActive ? 'active' : ''}" data-module="${name}"></div>
+                `;
+                container.appendChild(module);
+            });
+
+            // Add click handlers
+            document.querySelectorAll('.demo-module-toggle').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const name = toggle.dataset.module;
+                    if (activeModules.has(name)) {
+                        activeModules.delete(name);
+                        toggle.classList.remove('active');
+                    } else {
+                        activeModules.add(name);
+                        toggle.classList.add('active');
+                    }
+                    updateStats();
+                });
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('activeCount').textContent = activeModules.size;
+            const total = Object.values(modules).reduce((a, b) => a + b.length, 0);
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        // Category tabs
+        document.querySelectorAll('.demo-category').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.demo-category').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderModules(btn.dataset.category);
+            });
+        });
+
+        // Initial render
+        renderModules('combat');
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const isActive = item.classList.contains('active');
+
+                // Close all
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+
+                // Open clicked if wasn't active
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Screenshot slider
+        document.querySelectorAll('.screenshot-thumb').forEach((thumb, index) => {
+            thumb.addEventListener('click', () => {
+                document.querySelectorAll('.screenshot-thumb').forEach(t => t.classList.remove('active'));
+                thumb.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
